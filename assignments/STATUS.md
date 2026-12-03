@@ -36,6 +36,32 @@
 * On Nov 19 the remaining posts were opened on the web interface: **173 viewed**, 7 unread.
 * From now on, as @191 asks: read Piazza on the web interface every day before working on `cmx` or the project, and receive notifications for follow-ups and replies too, not only new posts.
 
+## Week of Dec 3, 2026
+
+* **Smoke test results:** [`khajashabbirahmed/smoke`](https://github.com/cloudmesh-ai/cloudmesh-ai-vm-results/tree/main/khajashabbirahmed/smoke) in `cloudmesh-ai-vm-results` (8 files: Multipass and Jetstream, Nov 5 and Nov 19).
+* **Git identity ([@241](https://piazza.com/class/mt5rkdsycb31c3/post/241)):** `user.name` and `user.email` set to my full name and LUC email on my Mac; all repos in `~/work` use them.
+
+### Local cloud: Multipass
+
+* **Smoke test results:** [Nov 5](https://github.com/cloudmesh-ai/cloudmesh-ai-vm-results/blob/main/khajashabbirahmed/smoke/multipass-cli-khajashabbirahmed-2026-11-05--16-34.txt) (passed, 33 s) and [Nov 19](https://github.com/cloudmesh-ai/cloudmesh-ai-vm-results/blob/main/khajashabbirahmed/smoke/multipass-cli-khajashabbirahmed-2026-11-19--01-04.txt) (passed, 45 s).
+* **`cmx vm start <name>` resumes a stopped VM again ([#144](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/issues/144)):** my fix from [PR #145](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/145) was merged on Nov 19 through [PR #147](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/147), which kbass-maker opened with Lima and Multipass lifecycle tests after the review asked for Lima to be tested.
+* **Project (Nov 26):** `make deploy CLOUD=multipass` creates the VM with `cmx vm` and runs all three containers: deploy 3 min, HTTPS answering after 32 s; `make destroy` deleted the VM.
+
+### OpenStack: Jetstream and Chameleon
+
+* **Smoke test results (Jetstream):** [Nov 5](https://github.com/cloudmesh-ai/cloudmesh-ai-vm-results/blob/main/khajashabbirahmed/smoke/jetstream-cli-khajashabbirahmed-2026-11-05--16-42.txt) (failed: `cmx vm list` shortened long VM names) and [Nov 19](https://github.com/cloudmesh-ai/cloudmesh-ai-vm-results/blob/main/khajashabbirahmed/smoke/jetstream-cli-khajashabbirahmed-2026-11-19--01-11.txt) (1 failed, 1 passed).
+* **Merged Nov 19:** [PR #141](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/141) full VM names in `cmx vm list` ([#140](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/issues/140), the Nov 5 failure) and [PR #143](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/143) floating IP shown in `cmx vm list` ([#142](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/issues/142)).
+* **Opened Dec 3:** [PR #194](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/194) `cmx vm run`, the SSH wait in `start` and the printed hints use the private key (follow-up to [#131](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/issues/131)); [PR #195](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/195) `cmx vm delete` and `cmx vm ip release` release the floating IP instead of leaving it allocated.
+* **Test IPs:** [PR #148](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/148) and [PR #163](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/163) (no real IPs in the `list()` tests) were closed; the professor added synthetic test IPs himself ([`9bcd518`](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/commit/9bcd518)).
+* **Chameleon:** no new smoke result. KVM@TACC answered `No valid host was found`, and `cmx` left the ERROR VM and its lease behind; reproduction and a rollback algorithm on [#125](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/issues/125#issuecomment-7004189242) (now assigned to kbass-maker). The project uses Jetstream instead (decided Nov 26).
+* **Project on Jetstream (Nov 26):** `make deploy CLOUD=jetstream` (`m3.tiny`, floating IP) 3 min, HTTPS after 43 s, about 180 ms per prediction from my Mac; `make destroy` deleted the VM and released the floating IP.
+
+### Public cloud: AWS
+
+* **Opened Dec 3:** [PR #196](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/196) `cmx vm key list/upload/delete` on AWS use libcloud's key-pair API.
+* **Project on AWS (Nov 26):** `cmx vm start --noip` made a `t4g.small` VM in `us-east-2`; `make deploy CLOUD=aws` 4 min, HTTPS after 37 s, about 200 ms per prediction; `make destroy` left no instance, disk or Elastic IP; cost $0.00 (Free plan).
+* **Smoke test results:** none yet, because `tests/smoke` has no AWS test. Next: write `test-aws-cli.py` based on `test-jetstream-cli.py` and add its results by Dec 10.
+
 ## Week of Nov 19, 2026
 
 * **Proficiency check ([@218](https://piazza.com/class/mt5rkdsycb31c3/post/218), private):** screen recording of Cline with the Jetstream LLM (`gemma-4-31b-it`) on `cloudmesh-ai-vm` `dev3`, including checking its answer against the code, and a terminal recording: `ls ~/work`, SSH-key access to GitHub, fork `Shabbir04/cloudmesh-ai-vm` (origin) with `cloudmesh-ai/cloudmesh-ai-vm` (upstream), and an SSH clone. All repos in `~/work` now use SSH remotes. My own first check of Cline's answer was wrong (there are two identical copies of `ui.py`), so I posted a correction.
