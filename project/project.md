@@ -172,9 +172,9 @@ project uses Jetstream. `make deploy CLOUD=chameleon` still works if Chameleon h
 | **VM size** | 2 vCPU, 4 GB, 20 GB disk (set in `~/.config/cloudmesh/clouds.yaml`) | `m3.tiny` (1 vCPU, 3 GB) | `t4g.small` (2 vCPU, 2 GB, ARM Graviton, free-tier eligible; 8 GB disk) |
 | **OS image** | Ubuntu 24.04 (ARM, like my Mac) | Featured-Ubuntu24 (x86) | Ubuntu 24.04 ARM (`ami-09c4af6de8b9844f6`) |
 | **How the service is reached** | The VM's local IP | Floating IP, assigned by `cmx vm start` | The instance's public IP (no paid Elastic IP: `cmx vm start --noip`) |
-| **Port 443 (HTTPS, frontend tier)** | Open by default | Security group `inferscale-shabbir04-https`: port 443 from my IP only, made with `cmx vm security-group` | Security group `inferscale`: ports 22 and 443 from my IP only |
+| **Port 443 (HTTPS, frontend tier)** | Open by default | Security group `inferscale-shabbir04-https`: port 443 from my IP only, made with `cmx vm security-group` | Security group `inferscale`: ports 22 and 443 from my IP only; `deploy.sh` moves both rules to my current IP before every step |
 | **Special step** | None | `cmx vm delete` keeps the floating IP, so `make destroy` releases it | Region `us-east-2` only (my account's organization policy blocks EC2 in the other regions); delete the instance after every session |
-| **Status** | `make deploy`, `start`, `demo`, `stop` and `destroy` tested (Nov 26) | `make deploy`, `start`, `demo` and `destroy` tested (Nov 26) | `make deploy`, `start`, `demo` and `destroy` tested (Nov 26) |
+| **Status** | `make deploy`, `start`, `demo`, `stop` and `destroy` tested (Nov 26) | `make deploy`, `start`, `demo` and `destroy` tested (Nov 26) | `make deploy`, `start`, `demo` and `destroy` tested (Nov 26), and again on Dec 8 with `make load` and `make view` |
 
 **One command per step, the same on every cloud.** From my laptop, in the `cmx` virtual environment:
 
@@ -186,7 +186,7 @@ make stop    CLOUD=jetstream   # make down on the VM; the VM and the data stay
 make destroy CLOUD=jetstream   # logs and a pg_dump to results/jetstream/, then cmx vm delete
 ```
 
-`deploy.sh` does the work, and it reaches the clouds only through `cmx vm`:
+`deploy.sh` does the work, and it reaches the clouds through `cmx vm`:
 
 ```bash
 export OS_CLOUD=jetstream                          # cmx uses this cloud; clouds.yaml is not changed
@@ -198,6 +198,10 @@ cmx vm security-group add inferscale-shabbir04 inferscale-shabbir04-https
 cmx vm run inferscale-shabbir04 "..."             # apt docker.io, git clone, make certs, make image, make up
 cmx vm delete inferscale-shabbir04
 ```
+
+Two steps use the cloud's own library, because `cmx` cannot do them yet (section 11): on AWS,
+`deploy.sh` moves the security group's rules for ports 22 and 443 to my laptop's current IP before every
+step (libcloud), and on Jetstream it releases the floating IP after `cmx vm delete` (openstacksdk).
 
 On the VM it installs Docker from Ubuntu's own packages (no script piped into `sh`), clones this
 repository, makes the certificate (`make certs`; the private key never leaves the VM) and copies the
@@ -385,7 +389,9 @@ line per cloud in six panels: which clouds are up, requests per second, response
 the share of server errors, and the api container's memory and CPU. Grafana needs a login (the admin
 password is made on my laptop and kept in `~/.config/inferscale/`), sign-up and anonymous access are off,
 and usage reporting to Grafana Labs is off. Grafana (port 3000) and Prometheus (port 9090) can only be
-reached from my Mac, because Multipass's network is private to it.
+reached from my Mac, because Multipass's network is private to it. `make view` opens the three web
+interfaces in the browser at once: the InferScale web page of every deployed cloud, the Grafana dashboard
+and the Prometheus alerts.
 
 **Monitoring test (Nov 27).** With InferScale on Multipass, `make start` added the cloud to Prometheus
 on its own, and the target was `up`. All six dashboard queries returned data after a few requests from
@@ -790,6 +796,13 @@ clouds were running; after about 20 seconds, `make stop CLOUD=aws` took AWS down
 none was lost during the switch. The `CloudDown` alert for AWS fired 51 seconds after `make stop` had
 finished (target: within 2 minutes), and after `make start CLOUD=aws` (36 s) it cleared again.
 
+**Check on AWS (Dec 8).** Two days before the presentation, the whole sequence ran again on AWS with the
+code on `main`: `make deploy` took 6 minutes, `make start` 53 s and `make monitor` 34 s, and `make demo`
+gave the same results. `make load CLOUD=aws USERS=5 DURATION=60s` sent 263 requests with 0 failures
+(p50 120 ms, p95 180 ms; 5 users instead of 10 and another network connection, so not comparable with
+the table). Prometheus showed AWS as `up` with no alert, and `make view` opened the three web
+interfaces. `make destroy` then deleted the VM, and nothing was left on AWS.
+
 ---
 
 ## 10. Deliverables
@@ -800,7 +813,7 @@ finished (target: within 2 minutes), and after `make start CLOUD=aws` (36 s) it 
 | GitHub Actions workflow | `.github/workflows/` |
 | `make deploy` / `start` / `demo` / `stop` / `destroy` (`deploy.sh`), built on `cmx vm` | Makefile and script in this repository |
 | Review filter (`/filter`) and `/metrics` | Part of the inference service |
-| Prometheus and Grafana setup (`make monitor`: `monitor.sh`, `monitoring/compose.yaml`, `prometheus.yml`, `alerts.yml`, the Grafana dashboard) | Files in this repository, plus dashboard screenshots |
+| Prometheus and Grafana setup (`make monitor` and `make view`: `monitor.sh`, `monitoring/compose.yaml`, `prometheus.yml`, `alerts.yml`, the Grafana dashboard) | Files in this repository, plus dashboard screenshots |
 | `tools/client.py` (multi-cloud failover) and `tools/loadtest.py` (`make load`, Locust) | Scripts in this repository |
 | Results table and chart for the three clouds | Markdown in this repository |
 | Contributions to `cmx vm` | Pull requests to cloudmesh-ai-vm |
@@ -814,6 +827,10 @@ finished (target: within 2 minutes), and after `make start CLOUD=aws` (36 s) it 
   that the EC2 driver does not have, so I made the key pair and the security group once with libcloud;
   `cmx vm list` shows `None` for AWS VMs; `cmx vm run` stops after 30 seconds; and the disk size cannot be
   set, so every VM gets 8 GB. I report these to `cmx` and fix them in small pull requests.
+- **My IP changes** (found Dec 8). The AWS security group let SSH and HTTPS in only from my IP of Nov 27,
+  but my laptop's public IP had changed since then (it differs at home, on campus and on my phone), so
+  `make deploy` would have failed at SSH. `deploy.sh` now replaces the old rules for ports 22 and 443 with
+  my current IP before every step on AWS, and leaves every other rule alone.
 - **Chameleon could not be used** (Nov 19 and 26): KVM@TACC had no free capacity, and on `dev3`
   `cmx vm start` failed for every new VM name (my `cmx` pull request fixes it). The project moved to
   Jetstream (section 5.2).
