@@ -840,7 +840,29 @@ finished (target: within 2 minutes), and after `make start CLOUD=aws` (36 s) it 
 
 ---
 
-## 12. References
+## 12. LLMs Used
+
+I used two LLMs for this project.
+
+| LLM | What I used it for |
+| --- | ------------------ |
+| **Claude Code** (Anthropic) | My coding assistant in the terminal: writing and reviewing code (the Dockerfiles, `deploy.sh`, `monitor.sh`, `tools/client.py`, the tests), finding the causes of `cmx` problems on AWS and Jetstream, preparing my pull requests to cloudmesh-ai-vm, and editing this report and the MkDocs pages. |
+| **Gemma 4 31B** (`gemma-4-31b-it`, free on Jetstream) | One review of this report on Oct 29 ([`assignments/llm-review/`](https://github.com/cloudmesh-ai-luc/shabbir04/tree/main/assignments/llm-review)). It made 10 suggestions; I applied 3 and rejected 7, and 2 of them were factually wrong. |
+
+How I made sure the result is my own and works:
+
+- The project idea, the choice of clouds and the design decisions are mine; the LLM helped me carry them out.
+- I read every change before committing it, and I made every commit of my work myself.
+- Nothing counts as done until it runs: the unit tests (`make test`), the CI checks (unit tests, pip-audit,
+  gitleaks, hadolint, Trivy), real deployments on all three clouds with `make deploy`, `start` and `demo`,
+  and the load and failover tests in section 9.
+- LLM answers can be wrong, so I check them against the code and the documentation. Gemma, for example,
+  suggested batching the reviews in `/filter` (the code already does) and a `t3.micro` with "1 vCPU"
+  (it has 2).
+
+---
+
+## 13. References
 
 - cloudmesh-ai-vm (`cmx vm`): https://github.com/cloudmesh-ai/cloudmesh-ai-vm
 - Multipass: https://canonical.com/multipass
