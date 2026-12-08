@@ -36,6 +36,29 @@
 * On Nov 19 the remaining posts were opened on the web interface: **173 viewed**, 7 unread.
 * From now on, as @191 asks: read Piazza on the web interface every day before working on `cmx` or the project, and receive notifications for follow-ups and replies too, not only new posts.
 
+## Week of Dec 10, 2026
+
+* **New branch `dev4` (Dec 7):** the professor moved development to `dev4` and reviewed the open `dev3` pull requests (labels `dev3:` and `NO SMOKE TEST`). I checked mine against `dev4`: all three bugs are still there, and the branches conflict with `dev4`, so each fix is redone on a branch from `dev4`. The `dev4` work is in a separate checkout (`git worktree` with its own virtual environment), so my project keeps using `dev3`.
+* **Smoke test results:** [Jetstream on `dev4`, Dec 7](https://github.com/cloudmesh-ai/cloudmesh-ai-vm-results/blob/main/khajashabbirahmed/smoke/jetstream-cli-khajashabbirahmed-dev4-fix-jetstream-smoke-2026-12-07--22-06.txt) (passed, all 14 steps).
+
+### Local cloud: Multipass
+
+* **Project on `dev3` (`217cd93`, Dec 7):** checked again after the `dev3` changes of Dec 2: `make deploy CLOUD=multipass` 183 s, `make start` HTTPS after 32 s, `make demo` works (without a login: HTTP 401), `make destroy` deleted the VM. The same times as on Nov 26.
+* **Smoke test results:** none new yet (last: Nov 19). Next: run the Multipass smoke test on `dev4` and add the link by Dec 10.
+
+### OpenStack: Jetstream and Chameleon
+
+* **[PR #216](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/216) (`dev4`):** port of [PR #194](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/194) (`cmx vm run`, the SSH wait in `cmx vm start` and the printed hints use the private key, [#131](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/issues/131)), as the review of #194 suggested ([comment on #194](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/194#issuecomment-7505418952)). Tested live on Jetstream with the ssh-agent switched off: on `dev4`, `cmx vm run` fails with `Permission denied (publickey)` and the SSH wait times out; with the fix both work. Unit tests: 287 passed, 1 failed; the same test fails on `dev4` without the change.
+* **[PR #217](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/217) (`dev4`):** the Jetstream CLI smoke test could not run on `dev4`. `conftest.py` stopped every smoke test when `clouds.yaml` has no `chameleon.username`; the regex for the new VM's name never matched, so the test stopped after `start` and left the VM running; and the key upload used `id_ed25519.pub.pub` and a different name than the one the test deletes. With the fix the test passes (results above).
+* **Reported in #217 for the professor to decide:** the shared smoke cleanup deletes every VM named `test-*` or `*smoke-*` on all providers, and the Jetstream and Chameleon projects are shared by the class; the smoke tests print the whole `clouds.yaml`, including credentials; the `ssh_key` fixture requires `~/.ssh/id_rsa` and an ssh-agent; step 2 changes `default_cloud` in the real `clouds.yaml`.
+* **[PR #195](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/195) (floating IP):** the review says the fix is still missing on `dev4`, but floating IPs should be kept for now. On `dev4`, `cmx vm start` reuses an unassigned floating IP first, so I [asked](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/195#issuecomment-7505429858) whether the port should keep the IP on `cmx vm delete` and fix only `cmx vm ip release`.
+* **Chameleon:** no run this week.
+
+### Public cloud: AWS
+
+* **[PR #196](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/196) (`dev3`):** the review says kbass-maker's changes to the AWS, Azure and Google providers must reach `dev4` first. The key-pair bug is still on `dev4` (`LibcloudManager` still looks for `list_keys`), so I will port it after that.
+* **Smoke test results:** none, because `tests/smoke` has no AWS test on `dev3` or `dev4`. Next: an AWS smoke test based on `tests/smoke/jetstream/test-cli.py`.
+
 ## Week of Dec 3, 2026
 
 * **Smoke test results:** [`khajashabbirahmed/smoke`](https://github.com/cloudmesh-ai/cloudmesh-ai-vm-results/tree/main/khajashabbirahmed/smoke) in `cloudmesh-ai-vm-results` (8 files: Multipass and Jetstream, Nov 5 and Nov 19).
