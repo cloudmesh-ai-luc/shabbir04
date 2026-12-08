@@ -39,12 +39,12 @@
 ## Week of Dec 10, 2026
 
 * **New branch `dev4` (Dec 7):** the professor moved development to `dev4` and reviewed the open `dev3` pull requests (labels `dev3:` and `NO SMOKE TEST`). I checked mine against `dev4`: all three bugs are still there, and the branches conflict with `dev4`, so each fix is redone on a branch from `dev4`. The `dev4` work is in a separate checkout (`git worktree` with its own virtual environment), so my project keeps using `dev3`.
-* **Smoke test results:** [Jetstream on `dev4`, Dec 7](https://github.com/cloudmesh-ai/cloudmesh-ai-vm-results/blob/main/khajashabbirahmed/smoke/jetstream-cli-khajashabbirahmed-dev4-fix-jetstream-smoke-2026-12-07--22-06.txt) (passed, all 14 steps).
+* **Smoke test results (Dec 7):** [Jetstream on `dev4`](https://github.com/cloudmesh-ai/cloudmesh-ai-vm-results/blob/main/khajashabbirahmed/smoke/jetstream-cli-khajashabbirahmed-dev4-fix-jetstream-smoke-2026-12-07--22-06.txt) (passed, all 14 steps) and [Multipass on `dev4`](https://github.com/cloudmesh-ai/cloudmesh-ai-vm-results/blob/main/khajashabbirahmed/smoke/multipass-cli-khajashabbirahmed-upstream-dev4-2026-12-07--22-15.txt) (passed, all 8 steps).
 
 ### Local cloud: Multipass
 
 * **Project on `dev3` (`217cd93`, Dec 7):** checked again after the `dev3` changes of Dec 2: `make deploy CLOUD=multipass` 183 s, `make start` HTTPS after 32 s, `make demo` works (without a login: HTTP 401), `make destroy` deleted the VM. The same times as on Nov 26.
-* **Smoke test results:** none new yet (last: Nov 19). Next: run the Multipass smoke test on `dev4` and add the link by Dec 10.
+* **Smoke test results:** [Multipass on `dev4` (`062aa13`), Dec 7](https://github.com/cloudmesh-ai/cloudmesh-ai-vm-results/blob/main/khajashabbirahmed/smoke/multipass-cli-khajashabbirahmed-upstream-dev4-2026-12-07--22-15.txt): passed, all 8 steps (start 122 s with the image download, stop 3.7 s, delete 0.1 s). `tests/smoke/multipass/test-cli.py` ran unchanged on `dev4` (with `--noconftest`, for the reasons in #217).
 
 ### OpenStack: Jetstream and Chameleon
 
