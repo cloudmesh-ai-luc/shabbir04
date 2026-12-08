@@ -20,6 +20,7 @@ make deploy  CLOUD=jetstream  # VM, Docker, code, certificate, images (multipass
 make start   CLOUD=jetstream  # the service answers on https://<ip>
 make demo    CLOUD=jetstream  # example requests
 make monitor                  # Prometheus + Grafana for every deployed cloud
+make view                     # open the web page, Grafana and the Prometheus alerts in the browser
 make load    CLOUD=jetstream  # load test (Locust)
 make destroy CLOUD=jetstream  # save logs and the database, delete the VM
 ```

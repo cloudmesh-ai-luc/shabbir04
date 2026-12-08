@@ -1,7 +1,7 @@
 # Makefile for InferScale (shabbir04)
 
 .PHONY: help all install install-model test clean docs serve certs image up down logs passwords \
-        deploy start demo load stop destroy monitor monitor-stop monitor-destroy
+        deploy start demo load stop destroy monitor monitor-stop monitor-destroy view
 .DEFAULT_GOAL := all   # plain `make` installs and tests; it never deploys
 
 # The list of commands
@@ -18,7 +18,8 @@ help:
 	@echo "  monitor             Prometheus + Grafana in a local Multipass VM for every deployed cloud"
 	@echo "  monitor-stop        stop Prometheus and Grafana (the data stays)"
 	@echo "  monitor-destroy     delete the monitoring VM"
-	@echo "  passwords           make the account passwords and their hashes in ~/.config/inferscale"
+	@echo "  view                open the web page of every deployed cloud, Grafana and the Prometheus alerts"
+	@echo "  passwords          make the account passwords and their hashes in ~/.config/inferscale"
 	@echo ""
 	@echo "Development on the laptop:"
 	@echo "  all                 install and test (the default)"
@@ -47,6 +48,10 @@ monitor-stop:
 	./monitor.sh stop
 monitor-destroy:
 	./monitor.sh destroy
+
+# Open the three web interfaces at once: the InferScale web page of every deployed cloud, Grafana and Prometheus
+view:
+	./monitor.sh view
 
 # The version from VERSION also tags the Docker images (inferscale-api:<version>, inferscale-web:<version>)
 VERSION := $(shell cat VERSION)

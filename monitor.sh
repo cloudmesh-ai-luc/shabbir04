@@ -5,13 +5,14 @@
 #   ./monitor.sh targets   update which clouds Prometheus watches (make start and make destroy call this)
 #   ./monitor.sh stop      stop Prometheus and Grafana (the collected data stays)
 #   ./monitor.sh destroy   delete the monitoring VM
-# Or: make monitor, make monitor-stop, make monitor-destroy
+#   ./monitor.sh view      open the web page of every deployed cloud, Grafana and the Prometheus alerts
+# Or: make monitor, make monitor-stop, make monitor-destroy, make view
 set -euo pipefail
 
-usage() { sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+usage() { sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
 [ $# -eq 1 ] || usage
 ACTION=$1
-case $ACTION in start | targets | stop | destroy) ;; *) usage ;; esac
+case $ACTION in start | targets | stop | destroy | view) ;; *) usage ;; esac
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 export OS_CLOUD=multipass             # the monitoring VM is always local
@@ -112,6 +113,32 @@ stop() {
 destroy() {
   log "Delete the monitoring VM $VM with cmx"
   cmx vm delete "$VM"
+}
+
+# Open everything that is running in the browser at once: the web page of every cloud that make deploy
+# has set up (its IP is in $CONFIG/clouds/<cloud>.env), Grafana and the Prometheus alerts
+view() {
+  local opener file ip url urls=""
+  opener=$(command -v open || command -v xdg-open) || fail "no open or xdg-open command to start the browser"
+  for file in "$CONFIG"/clouds/*.env; do
+    [ -f "$file" ] || continue
+    ip=$(sed -n 's/^IP=//p' "$file")   # read the IP; the file is not run
+    [ -n "$ip" ] && urls="$urls https://$ip/"
+  done
+  [ -n "$urls" ] || echo "No cloud is deployed: make deploy and make start come first"
+  if running; then
+    ip=$(vm_ip)
+    urls="$urls http://$ip:3000/d/inferscale http://$ip:9090/alerts"
+  else
+    echo "Monitoring is not running: make monitor starts it"
+  fi
+  [ -n "$urls" ] || exit 1
+  for url in $urls; do
+    echo "Open $url"
+    "$opener" "$url"
+  done
+  echo "The web pages use a self-signed certificate, so the browser warns once per cloud."
+  echo "Grafana: user admin; copy its password with: pbcopy < $CONFIG/grafana-admin.password"
 }
 
 "$ACTION"
