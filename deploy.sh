@@ -53,8 +53,8 @@ user = "$account:$(cat "$CONFIG/$account.password")"
 EOF
 }
 
-# Port 443 for this laptop only. AWS: the security group in clouds.yaml already allows 22 and 443 from
-# my IP. Multipass: the VM can only be reached from this Mac. Jetstream, Chameleon: one extra security group.
+# Port 443 for this laptop only. AWS: aws_allow_my_ip (below) opens 22 and 443 for this laptop before every
+# step. Multipass: the VM can only be reached from this Mac. Jetstream, Chameleon: one extra security group.
 open_https() {
   case $OS_CLOUD in jetstream | chameleon) ;; *) return 0 ;; esac
   local group=$VM-https myip reply
@@ -238,4 +238,38 @@ for fip in ips:
 EOF
 }
 
+# AWS: SSH (22) and HTTPS (443) only from this laptop's current public IP, which changes between home,
+# campus and a phone. cmx vm security-group does not work on AWS, so this uses libcloud (which cmx installs)
+# on the security groups from clouds.yaml. Old /32 rules for these two ports are removed, so an address
+# the laptop no longer has does not stay open; other rules are not touched.
+aws_allow_my_ip() {
+  [ "$OS_CLOUD" = aws ] || return 0
+  local myip python
+  myip=$(curl -s --max-time 10 https://checkip.amazonaws.com | tr -d '[:space:]')
+  [ -n "$myip" ] || fail "could not find this laptop's public IP"
+  python=$(dirname "$(command -v cmx)")/python3      # the cmx virtual environment has libcloud and yaml
+  [ -x "$python" ] || python=python3
+  "$python" -I - "$myip" <<'EOF'
+import os, sys, yaml
+from libcloud.compute.providers import get_driver
+from libcloud.compute.types import Provider
+config = yaml.safe_load(open(os.path.expanduser("~/.config/cloudmesh/clouds.yaml")))
+aws = config.get("aws") or config["clouds"]["aws"]
+driver = get_driver(Provider.EC2)(aws["access_key"], aws["secret_key"], region=aws["region"])
+mine = sys.argv[1] + "/32"
+for group in driver.ex_get_security_groups(group_ids=aws["security_group_ids"]):
+    for port in (22, 443):
+        cidrs = {cidr for rule in group.ingress_rules
+                 if rule["protocol"] == "tcp" and rule["from_port"] == rule["to_port"] == str(port)
+                 for cidr in rule["cidr_ips"]}
+        for old in sorted(cidr for cidr in cidrs if cidr.endswith("/32") and cidr != mine):
+            driver.ex_revoke_security_group_ingress(group.id, port, port, cidr_ips=[old])
+            print(f"Security group {group.name}: port {port} closed for {old}")
+        if mine not in cidrs:
+            driver.ex_authorize_security_group_ingress(group.id, port, port, cidr_ips=[mine])
+            print(f"Security group {group.name}: port {port} open for {mine}")
+EOF
+}
+
+aws_allow_my_ip
 "$ACTION"
