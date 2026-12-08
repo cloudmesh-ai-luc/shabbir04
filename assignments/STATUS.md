@@ -56,7 +56,7 @@
 
 ### Public cloud: AWS
 
-* **[PR #196](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/196) (`dev3`):** the review says kbass-maker's changes to the AWS, Azure and Google providers must reach `dev4` first. The key-pair bug is still on `dev4` (`LibcloudManager` still looks for `list_keys`), so I will port it after that.
+* **[PR #218](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/218) (`dev4`):** port of [PR #196](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/196) (on AWS, `cmx vm key list`, `upload` and `delete` looked for methods libcloud does not have, so they always said "not supported"). The review of #196 asked whether kbass-maker's changes to the AWS, Azure and Google providers are in `dev4` yet. They are (#166, #168, #173, #176, #178, #179), and none of them change the key-pair code ([comment on #196](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/196#issuecomment-7505805237)). Tested live on AWS on `dev4`: without the fix, `cmx vm key list` says "does not support the feature: get_keys"; with it, listing, uploading and deleting a test key pair work. Unit tests: 289 passed, 1 failed; the same test fails on `dev4` without the change.
 * **Smoke test results:** none, because `tests/smoke` has no AWS test on `dev3` or `dev4`. Next: an AWS smoke test based on `tests/smoke/jetstream/test-cli.py`.
 
 ## Week of Dec 3, 2026
