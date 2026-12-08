@@ -110,11 +110,11 @@
 
 * Project layout like `cloudmesh-ai-llm-mock`: [`src/inferscale/`](../src/inferscale), [`Makefile`](../Makefile), [`pyproject.toml`](../pyproject.toml), MkDocs in [`docs/`](../docs). 6 unit tests pass (`make test`).
 * Used the Jetstream LLM to review the project ([llm-review.md](llm-review/llm-review.md), script [`llm_review.py`](llm-review/llm_review.py)): applied 3 of its 10 suggestions, rejected or postponed 7 with reasons.
-* Added the [12-slide presentation](../docs/project/InferScale-Presentation.pdf) and extended [project.md](../docs/project/project.md) (PostgreSQL data tier, requirements, API, login security, testing plan).
+* Added the [12-slide presentation](../project/presentation/InferScale-Presentation.pdf) and extended [project.md](../project/project.md) (PostgreSQL data tier, requirements, API, login security, testing plan).
 
 ## Week of Oct 15, 2026 (Week 7)
 
-* Rewrote [project.md](../docs/project/project.md) for one inference service on three clouds with `cmx vm` (architecture diagram, Prometheus and Grafana monitoring, frontend tier).
+* Rewrote [project.md](../project/project.md) for one inference service on three clouds with `cmx vm` (architecture diagram, Prometheus and Grafana monitoring, frontend tier).
 * Opened [cloudmesh-ai-vm#66](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/66): `cmx vm ip assign` / `ip release`, tested on Chameleon; merged into `dev2` on Oct 19.
 * Wrote the [W7.2 summary of my cmx contributions](../README.md#w72-summary-my-contributions-to-cmx-cloudmesh-ai-vm).
 * My issues [#49](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/issues/49) and [#50](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/issues/50) were fixed (Oct 12); [#48](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/issues/48) was closed on Oct 24.

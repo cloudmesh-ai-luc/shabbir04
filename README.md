@@ -7,7 +7,7 @@
 The same three containers run on **Multipass** (local), **Jetstream** (OpenStack) and **AWS EC2**.
 
 * **Report and documentation:** [cloudmesh-ai-luc.github.io/shabbir04](https://cloudmesh-ai-luc.github.io/shabbir04/)
-  (source: [docs/project/project.md](docs/project/project.md))
+  (source: [project/project.md](project/project.md))
 * **Course:** COMP 488 Cloud Computing, DevOps and AI, Loyola University Chicago, Fall 2026
 
 ## Quick start
@@ -37,7 +37,8 @@ make destroy CLOUD=jetstream  # save logs and the database, delete the VM
 | `monitoring/` | Prometheus configuration, alert rules and the Grafana dashboard |
 | `tools/` | `client.py` (multi-cloud failover), `loadtest.py` (Locust), `cmx.sh` (shared helpers) |
 | `.github/workflows/` | `ci.yml` (tests and security scans), `publish.yml` (the website) |
-| `docs/` | The MkDocs website; the report is `docs/project/project.md` |
+| `project/` | The report `project/project.md`, its images in `project/images/` and the slides in `project/presentation/` |
+| `docs/` | The MkDocs website; `docs/project` is a link to `../project`, so the website shows the same report |
 | `assignments/` | The weekly course assignments |
 
 ## Results (Nov 27)
