@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="title desc">
   <title id="title">InferScale architecture</title>
-  <desc id="desc">GitHub Actions tests the code, builds two Docker images (web and api) and pushes them to the GitHub Container Registry. On my laptop, deploy.sh drives cmx vm, which starts, runs and deletes VMs on Multipass, Jetstream and AWS EC2. Each VM runs three tiers: a web container (nginx, HTTPS on port 443 with a login, the only public port) that forwards /api to an api container (FastAPI + DistilBERT), which saves each analysis in a db container (PostgreSQL). The browser, client.py (failover), Locust and Prometheus reach each cloud over HTTPS on port 443 with their own accounts; Grafana shows the dashboard and alerts.</desc>
+  <desc id="desc">GitHub Actions tests the code, scans it, checks that the two Docker images (web and api) build, and publishes the docs to GitHub Pages. On my laptop, deploy.sh drives cmx vm, which starts, runs and deletes VMs on Multipass, Jetstream and AWS EC2. Each VM clones the repository and builds its own images (make image). Each VM runs three tiers: a web container (nginx, HTTPS on port 443 with a login, the only public port) that forwards /api to an api container (FastAPI + DistilBERT), which saves each analysis in a db container (PostgreSQL). The browser, client.py (failover), Locust and Prometheus reach each cloud over HTTPS on port 443 with their own accounts; Grafana shows the dashboard and alerts.</desc>
   <defs>
     <marker id="arrowNavy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#14213D"/>
@@ -20,7 +20,7 @@
   <text x="40" y="44" font-size="24" font-weight="bold" fill="#14213D">InferScale: one ML inference service on three clouds with cmx vm</text>
 
   <!-- ===== Build column ===== -->
-  <text x="40" y="84" font-size="13" font-weight="bold" fill="#2563EB" letter-spacing="1.5">BUILD</text>
+  <text x="40" y="84" font-size="13" font-weight="bold" fill="#2563EB" letter-spacing="1.5">GITHUB</text>
 
   <rect x="40" y="96" width="250" height="78" rx="10" fill="#FFFFFF" stroke="#C7CED8" stroke-width="1.5"/>
   <text x="165" y="128" font-size="17" font-weight="bold" fill="#14213D" text-anchor="middle">GitHub repo</text>
@@ -31,15 +31,14 @@
 
   <rect x="40" y="226" width="250" height="78" rx="10" fill="#FFFFFF" stroke="#C7CED8" stroke-width="1.5"/>
   <text x="165" y="258" font-size="17" font-weight="bold" fill="#14213D" text-anchor="middle">GitHub Actions</text>
-  <text x="165" y="282" font-size="14" fill="#4A5568" text-anchor="middle">test + build 2 images</text>
+  <text x="165" y="282" font-size="13.5" fill="#4A5568" text-anchor="middle">tests · scans · image build check</text>
 
   <line x1="165" y1="304" x2="165" y2="352" stroke="#14213D" stroke-width="2" marker-end="url(#arrowNavy)"/>
-  <text x="177" y="333" font-size="13" fill="#4A5568">push images</text>
+  <text x="177" y="333" font-size="13" fill="#4A5568">publish docs</text>
 
   <rect x="40" y="356" width="250" height="78" rx="10" fill="#FFFFFF" stroke="#C7CED8" stroke-width="1.5"/>
-  <text x="165" y="381" font-size="16" font-weight="bold" fill="#14213D" text-anchor="middle">GitHub Container Registry</text>
-  <text x="165" y="404" font-size="12" fill="#4A5568" text-anchor="middle" font-family="Menlo, Consolas, monospace">ghcr.io/shabbir04/inferscale-web</text>
-  <text x="165" y="421" font-size="12" fill="#4A5568" text-anchor="middle" font-family="Menlo, Consolas, monospace">ghcr.io/shabbir04/inferscale-api</text>
+  <text x="165" y="388" font-size="17" font-weight="bold" fill="#14213D" text-anchor="middle">GitHub Pages</text>
+  <text x="165" y="412" font-size="14" fill="#4A5568" text-anchor="middle">docs website (MkDocs)</text>
 
   <!-- ===== My laptop ===== -->
   <rect x="350" y="70" width="370" height="410" rx="14" fill="#F4F7FB" stroke="#9AA5B1" stroke-width="1.5"/>
@@ -101,16 +100,16 @@
   <text x="757" y="322" font-size="13" font-weight="bold" fill="#2563EB" text-anchor="middle">HTTPS</text>
   <text x="757" y="352" font-size="13" fill="#2563EB" text-anchor="middle">:443 + login</text>
 
-  <!-- registry to VMs: docker pull -->
-  <path d="M165,434 L165,540 L980,540 L980,484" fill="none" stroke="#6B7280" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrowGray)"/>
-  <rect x="512" y="528" width="110" height="24" fill="#FFFFFF"/>
-  <text x="567" y="545" font-size="14" fill="#4A5568" text-anchor="middle">docker pull</text>
+  <!-- each VM clones the repository and builds its own images -->
+  <path d="M40,135 L22,135 L22,540 L980,540 L980,484" fill="none" stroke="#6B7280" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrowGray)"/>
+  <rect x="417" y="528" width="300" height="24" fill="#FFFFFF"/>
+  <text x="567" y="545" font-size="14" fill="#4A5568" text-anchor="middle">git clone, then make image on each VM</text>
 
   <!-- legend -->
   <line x1="40" y1="580" x2="72" y2="580" stroke="#2563EB" stroke-width="2.5"/>
   <text x="80" y="584" font-size="12.5" fill="#4A5568">control and requests</text>
   <line x1="230" y1="580" x2="262" y2="580" stroke="#6B7280" stroke-width="2" stroke-dasharray="7 5"/>
-  <text x="270" y="584" font-size="12.5" fill="#4A5568">image download</text>
-  <line x1="390" y1="580" x2="422" y2="580" stroke="#14213D" stroke-width="2"/>
-  <text x="430" y="584" font-size="12.5" fill="#4A5568">build steps</text>
+  <text x="270" y="584" font-size="12.5" fill="#4A5568">code download (git clone)</text>
+  <line x1="450" y1="580" x2="482" y2="580" stroke="#14213D" stroke-width="2"/>
+  <text x="490" y="584" font-size="12.5" fill="#4A5568">CI steps</text>
 </svg>

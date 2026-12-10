@@ -8,6 +8,9 @@ The same three containers run on **Multipass** (local), **Jetstream** (OpenStack
 
 * **Report and documentation:** [cloudmesh-ai-luc.github.io/shabbir04](https://cloudmesh-ai-luc.github.io/shabbir04/)
   (source: [project/project.md](project/project.md))
+* **Demo video (2 min):** [project/video/inferscale-demo.mp4](project/video/inferscale-demo.mp4): the web page
+  on AWS, Jetstream and Multipass, `make demo`, Grafana, a load test, failover (200 of 200 answered) and the
+  `CloudDown` alert
 * **Course:** COMP 488 Cloud Computing, DevOps and AI, Loyola University Chicago, Fall 2026
 
 ## Quick start

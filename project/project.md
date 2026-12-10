@@ -109,12 +109,12 @@ Each one is checked by a test or a measurement (sections 5.9 and 9).
 
 ### 5.1 Architecture
 
-![InferScale architecture: GitHub Actions builds the web and api images; cmx vm on my laptop runs all three tiers on Multipass, Jetstream and AWS](images/architecture.svg)
+![InferScale architecture: GitHub Actions tests the code and checks the images; cmx vm on my laptop runs all three tiers on Multipass, Jetstream and AWS, and each VM builds its own images](images/architecture.svg)
 
 ```mermaid
 flowchart LR
-    GH[GitHub repo] -->|push| CI[GitHub Actions<br/>test + build image]
-    CI -->|push image| REG[(GitHub Container Registry)]
+    GH[GitHub repo] -->|push| CI[GitHub Actions<br/>tests, scans,<br/>image build check]
+    CI -->|publish| DOCS[GitHub Pages<br/>docs website]
     subgraph LAPTOP[My laptop]
         DEP[deploy.sh] --> CMX[cmx vm]
         CL[Browser: web page<br/>client.py failover<br/>Locust load test]
@@ -123,9 +123,9 @@ flowchart LR
     CMX -->|start / run / delete| MP[Multipass VM<br/>local]
     CMX -->|start / run / delete| CH[Jetstream VM<br/>OpenStack]
     CMX -->|start / run / delete| AWS[AWS EC2 VM<br/>public cloud]
-    REG -. docker pull web + api .-> MP
-    REG -. docker pull .-> CH
-    REG -. docker pull .-> AWS
+    GH -. git clone, make image .-> MP
+    GH -. git clone, make image .-> CH
+    GH -. git clone, make image .-> AWS
     CL -->|HTTPS :443| MP
     CL -->|HTTPS :443| CH
     CL -->|HTTPS :443| AWS
@@ -141,7 +141,7 @@ flowchart LR
 | Database (`db` container) | PostgreSQL 16 (official image) | Stores the history of analyses; port 5432 on the internal Docker network only; data in a Docker volume |
 | Monitoring and alerts | Prometheus, Grafana (Docker in a local Multipass VM, `make monitor`) | Prometheus collects `/metrics` from all three clouds every 5 seconds and checks the alert rules; Grafana shows one dashboard |
 | Failover client | `client.py` | Sends each request to AWS, then Jetstream, then Multipass, until one answers |
-| Containers | Docker, Docker Compose (`compose.yaml`), GitHub Container Registry | Images `ghcr.io/cloudmesh-ai-luc/inferscale-web` and `ghcr.io/cloudmesh-ai-luc/inferscale-api` (the workflow's token can push only under the repository owner); the database uses `postgres:16.16-alpine` |
+| Containers | Docker, Docker Compose (`compose.yaml`) | Each VM clones the repository and builds the images `inferscale-web` and `inferscale-api` itself (`make image`); GitHub Actions builds the same images on every push only to check and scan them. The database uses `postgres:16.16-alpine`. Pushing the images to a registry is still open (section 6) |
 | VM management | `cmx vm` (cloudmesh-ai-vm, `dev3` branch) | The only tool used to create, reach and delete VMs |
 | Deployment | `make deploy` / `start` / `demo` / `stop` / `destroy` (`deploy.sh`) | Runs the same `cmx vm` steps on each cloud |
 | Load test | Locust | Runs from my laptop against each cloud |
@@ -817,6 +817,7 @@ interfaces. `make destroy` then deleted the VM, and nothing was left on AWS.
 | `tools/client.py` (multi-cloud failover) and `tools/loadtest.py` (`make load`, Locust) | Scripts in this repository |
 | Results table and chart for the three clouds | Markdown in this repository |
 | Contributions to `cmx vm` | Pull requests to cloudmesh-ai-vm |
+| Demo video (2 min, Dec 10): the web page on all three clouds, `make demo`, Grafana, a load test, failover (200 of 200 answered) and the `CloudDown` alert | [video/inferscale-demo.mp4](video/inferscale-demo.mp4) |
 | Presentation | In class |
 
 ---
