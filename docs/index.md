@@ -6,6 +6,8 @@ and runs the same three containers on **Multipass** (local), **Jetstream** (Open
 (public cloud). Khaja Shabbir Ahmed, COMP 488 Cloud Computing, DevOps and AI, Loyola University Chicago, Fall 2026.
 
 - **The full report:** [Project](project/project.md): design, security, deployment, monitoring and results
+- **Demo video (2 min):** [inferscale-demo.mp4](project/video/inferscale-demo.mp4): the web page on all three
+  clouds, `make demo`, Grafana, a load test, failover and the `CloudDown` alert
 - **Code:** [github.com/cloudmesh-ai-luc/shabbir04](https://github.com/cloudmesh-ai-luc/shabbir04)
 - **Weekly assignments:** [assignments/](https://github.com/cloudmesh-ai-luc/shabbir04/tree/main/assignments)
 
@@ -30,4 +32,6 @@ and runs the same three containers on **Multipass** (local), **Jetstream** (Open
 
 4,706 requests in nine load-test runs, none failed. With AWS taken down halfway, 200 of 200 requests
 still succeeded through Jetstream, and the `CloudDown` alert fired after 51 seconds.
+On Dec 10, the review filter was right for 18 of 20 hand-labeled reviews, and all 5 analyses in the history
+were still there after all three containers were removed and created again.
 The details are in the [report](project/project.md#results-nov-27).

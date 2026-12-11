@@ -54,6 +54,7 @@
 * **Reported in #217 for the professor to decide:** the shared smoke cleanup deletes every VM named `test-*` or `*smoke-*` on all providers, and the Jetstream and Chameleon projects are shared by the class; the smoke tests print the whole `clouds.yaml`, including credentials; the `ssh_key` fixture requires `~/.ssh/id_rsa` and an ssh-agent; step 2 changes `default_cloud` in the real `clouds.yaml`.
 * **[PR #195](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/195) (floating IP):** the review says the fix is still missing on `dev4`, but floating IPs should be kept for now. On `dev4`, `cmx vm start` reuses an unassigned floating IP first, so I [asked](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/195#issuecomment-7505429858) whether the port should keep the IP on `cmx vm delete` and fix only `cmx vm ip release`.
 * **Chameleon:** no run this week.
+* **Closed by the professor as "merged" (Dec 8):** [PR #216](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/216) (private key for `cmx vm run`) and [PR #217](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/pull/217) (Jetstream CLI smoke test). On Dec 10 their changes were not yet on `dev4` or any other branch of cloudmesh-ai-vm (the newest `dev4` commit is [`5a752bb`](https://github.com/cloudmesh-ai/cloudmesh-ai-vm/commit/5a752bb114256379cadd0b48adaba196bf2c0e34), #218), so this is still to be checked.
 
 ### Public cloud: AWS
 
@@ -72,6 +73,9 @@
 * **`make view` ([`cbe5c36`](https://github.com/cloudmesh-ai-luc/shabbir04/commit/cbe5c36)):** one command opens the three web interfaces in the browser: the InferScale web page of every deployed cloud, the Grafana dashboard and the Prometheus alerts.
 * **AWS check before the presentation (Dec 8):** `make deploy` 6 min, `make start` 53 s, `make monitor` 34 s, `make demo` as before, `make load` (5 users, 60 s) 263 requests with 0 failures (p50 120 ms, p95 180 ms), Prometheus showed AWS as `up` with no alert, and `make view` opened all three pages. `make destroy` deleted the VM; no instance and no Elastic IP were left.
 * **Fix found by the check ([`ef0a62c`](https://github.com/cloudmesh-ai-luc/shabbir04/commit/ef0a62c)):** the AWS security group allowed SSH and HTTPS only from my IP of Nov 27, and my public IP had changed, so `make deploy` would have failed at SSH (and would again on campus). `deploy.sh` now moves the rules for ports 22 and 443 to my current IP before every step on AWS; [report section 11](../project/project.md#11-issues).
+* **Final presentation (Dec 10):** given in class, with a 2-minute [demo video](../project/video/inferscale-demo.mp4): the web page on all three clouds, `make demo`, Grafana, a load test, failover (200 of 200 answered) and the `CloudDown` alert. All clouds were torn down before the talk (no instance or IP left on AWS or Jetstream).
+* **Report matches the code (Dec 10):** the architecture diagram in [section 5.1](../project/project.md#51-architecture) and sections 2, 5.3, 5.4, 5.7 and 7 showed a container registry that the project never used; they now say what the code does: each VM clones the repository and builds its own images.
+* **Last two targets of section 9 (Dec 10):** on a new Multipass deployment, `/api/filter` was right for 18 of 20 hand-labeled reviews (target 18), and the history kept all 5 analyses after all three containers were removed and created again ([results](../project/project.md#results-nov-27)).
 
 ## Week of Dec 3, 2026
 

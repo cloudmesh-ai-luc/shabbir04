@@ -8,7 +8,7 @@
 | **Instructor**   | Gregor von Laszewski                                             |
 | **Repository**   | https://github.com/cloudmesh-ai-luc/shabbir04                    |
 | **Presentation** | [InferScale-Presentation.pdf](presentation/InferScale-Presentation.pdf) (12 slides) |
-| **Date**         | *Sep. 22, 2026*                                                  |
+| **Date**         | *Sep. 22, 2026* (last updated Dec. 10, 2026)                     |
 
 ---
 
@@ -289,9 +289,9 @@ base 160 MB (PyTorch with GPU libraries alone would be several GB). The containe
 `HF_HUB_OFFLINE=1`, so it never needs Hugging Face at start-up. A `.dockerignore` allow-list sends only
 `pyproject.toml`, `VERSION`, `README.md` and `src/` into the build, so `.git`, `.venv`, tests and any key
 or `db.env` file can never end up in the image. Each image is tagged with the version from `VERSION`
-(for example `inferscale-api:0.1.0`), the Git commit (for example `inferscale-api:3f9c2ab`) and `latest`.
-Every result can be traced to the code that produced it, and a bad release can be rolled back to the last
-good version on all three clouds. The packages are public, so the VMs pull them without a login.
+(now `inferscale-api:1.0.0` and `inferscale-web:1.0.0`). Each VM builds its images from the Git commit it
+cloned, and the results in section 9 name that commit, so every result can be traced to the code that
+produced it.
 
 **First test on Multipass (Nov 26).** `make image` and `make up` in a `cmx vm` VM (2 vCPU, 4 GB): the
 `api` container was healthy 28 seconds after `make up`, a prediction took about 22 ms on average over
@@ -630,22 +630,24 @@ list that I create, so no sign-up page is needed (the database stores analyses, 
 | API | Missing or wrong input, a text that is too long | Pydantic returns a clear `422` error; `truncation=True` handles long texts |
 | Login | A wrong password or too many requests | nginx answers `401` or `429` before the request reaches the model |
 | Database | The database is still starting or goes down | At start-up `api` waits up to 30 seconds for it; later, a request that needs it gets `503`, and the `db` container restarts by itself |
-| Containers | A container crashes | Both run with `--restart unless-stopped`; `web` is restarted after `api` so nginx finds the new address |
+| Containers | A container crashes | All three run with `restart: unless-stopped`; nginx looks `api` up again through Docker's DNS, so it finds a restarted `api` |
 | `deploy.sh` | A `cmx vm` step or a step on the VM fails (for example "No valid host" when a cloud is full) | `set -euo pipefail` stops the script at the first error; a failed step on the VM shows the end of its log |
 | Smoke test | The model needs 20–60 seconds to load | `curl -f` retries `/api/health` every 10 seconds for up to 5 minutes |
-| Client | A cloud is down or returns an HTTP error | `client.py` fails over to the next cloud (`raise_for_status()`) |
+| Client | A cloud is down or returns an HTTP error | `client.py` fails over to the next cloud (no answer within 3 s, a refused connection, a TLS error or an HTTP error) and skips the failed cloud for 30 s |
 | Operation | A cloud stops answering or many requests fail | The `CloudDown` and `HighErrorRate` alerts fire |
 
 **Before the first full deployment** I check the parts that everything else depends on:
 
-- [ ] `cmx vm run` works on each cloud (for example `cmx vm run inferscale "uname -a"`). So far only
-      `start`, `list`, `ip assign` and `delete` are tested.
-- [ ] A small test image goes the whole way: GitHub Actions → GitHub Container Registry → `docker pull` on a
-      VM. The workflow's built-in token can only push under the repository owner (`cloudmesh-ai-luc`), so
-      the images go there or are pushed with a personal token stored as a GitHub secret.
-- [ ] The VM disks are big enough for the 2.2 GB image. Multipass is set to 20 GB (done); AWS gives
-      8 GB by default, so its disk has to be raised to 20 GB.
-- [ ] Prometheus in Docker on my laptop can reach the Multipass VM's local IP.
+- [x] `cmx vm run` works on each cloud. `make deploy` runs every step on the VM with it on Multipass,
+      Jetstream and AWS (Nov 26); long steps run in the background on the VM because `cmx vm run` stops a
+      command after 30 seconds.
+- [ ] Dropped: a test image going the whole way from GitHub Actions through GitHub Container Registry to
+      `docker pull` on a VM. Instead, each VM builds its own images (`make image`), and CI builds the same
+      images only to check and scan them. Pushing images to a registry is still open.
+- [x] The VM disks are big enough for the 2.2 GB image. Multipass is set to 20 GB. AWS keeps its 8 GB disk:
+      `make deploy` deletes the Docker build cache after the build, which leaves enough room.
+- [x] Prometheus can reach every cloud, the Multipass VMs included: it runs in its own local Multipass VM
+      (`make monitor`) on the same private network.
 - [x] The VM has a unique name in the shared Jetstream project (`inferscale-shabbir04`), so a delete can
       never pick another student's VM.
 
@@ -678,7 +680,7 @@ curl --cacert ~/.config/inferscale/certs/aws.pem -u client https://<aws-ip>/api/
 | Unit | pytest + FastAPI `TestClient` (Python 3.15.2) | Each endpoint's normal answer and its `422` errors; the results of `/filter` and `/history` | Every push and pull request (CI) |
 | Security scan | pip-audit, gitleaks, hadolint, Trivy | No dependency with a known vulnerability; no secret in any commit; clean Dockerfiles; no fixable HIGH or CRITICAL vulnerability in the `api` and `web` images | Every push and pull request (CI) |
 | Image build | `docker build` in CI | Both Dockerfiles still build | Every push and pull request (CI) |
-| Container | `curl` against the three containers on a VM | The login is required and works; `/api/metrics` only for `owner` and `prometheus`; a client cannot fake `X-User`; the rate limit answers `429`; only port 443 is open | By hand on Multipass so far (section 5.3); in CI later |
+| Container | `curl` against the three containers on a VM | The login is required and works; `/api/metrics` only for `owner` and `prometheus`; a client cannot fake `X-User`; the rate limit answers `429`; only port 443 is open | By hand after a deployment (section 5.3); `make demo` checks the `401` without a login on every deployment |
 | Smoke | `make start` | `/api/health` answers over HTTPS after a deployment | Every deployment |
 | Load, failover, alert | Locust, `client.py`, stopping a container | The targets in section 9 | Measurement runs |
 
@@ -700,7 +702,7 @@ they run in seconds without downloading the model or starting PostgreSQL.
 | Deploy script | `make deploy` / `start` / `demo` / `stop` / `destroy` for all three clouds | Nov 5 – Nov 12 | Done (Nov 26) |
 | Monitoring + failover | Prometheus + Grafana (dashboard, alert rules), `tools/client.py` | Nov 12 – Nov 19 | Done (Nov 27) |
 | Measurements | Load tests and the failover test on the three clouds, results table | Nov 19 – Dec 3 | Done (Nov 27) |
-| Final | Report and presentation | Dec 3 – Dec 10 | Planned |
+| Final | Report, demo video and presentation | Dec 3 – Dec 10 | Done (Dec 10) |
 
 ---
 

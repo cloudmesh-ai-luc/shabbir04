@@ -40,7 +40,7 @@ I checked every suggestion against `docs/project/project.md` and the code in `sr
 | 6 | Negative tests (wrong password, bypassing nginx) | Already planned | The container test in section 5.9 already checks that the login is required and that only port 443 is open. |
 | 7 | Measure cold-start latency | **Applied** | Section 9 now reports the model start-up time per cloud: `docker run` to the first healthy `/api/health`. |
 | 8 | Pre-built VM image instead of installing Docker | Not now | Needs custom images on three clouds and breaks "the same steps on every cloud". Possible future work. |
-| 9 | Version tags on images | **Applied** | Images are tagged with the version from `VERSION` (for example `0.1.0`), the Git commit and `latest` (section 5.3). |
+| 9 | Version tags on images | **Applied** | Images are tagged with the version from `VERSION` (now `1.0.0`; section 5.3). The Git commit is named in the results instead of in a tag. |
 | 10 | `UNCERTAIN` below a confidence threshold | **Applied** | `/predict` takes an optional `min_score` and answers `UNCERTAIN` below it (sections 3.1, 5.5, 5.8), with a new unit test. |
 
 Result: 3 applied, 7 not applied (2 factually wrong, 3 not needed, 2 for later).
