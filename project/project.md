@@ -803,6 +803,44 @@ gave the same results. `make load CLOUD=aws USERS=5 DURATION=60s` sent 263 reque
 the table). Prometheus showed AWS as `up` with no alert, and `make view` opened the three web
 interfaces. `make destroy` then deleted the VM, and nothing was left on AWS.
 
+**Review filter and history (Dec 10).** The last two checks ran on a new Multipass deployment
+(`make deploy` 3 minutes, `make start` 31 s), which `make destroy` deleted afterwards.
+
+- **Review filter accuracy.** I wrote and labeled 20 short product reviews by hand: 10 positive and 10
+  negative, two of them with a negation ("Not bad at all, …", "Not as good as …"). They went to
+  `/api/filter` with its default threshold (`min_score` 0.9). Keeping the NEGATIVE reviews, the filter was
+  right for **18 of 20** (target: at least 18), and keeping the POSITIVE reviews also 18 of 20. Both
+  negations were right. The two mistakes are in the table below: the model was sure of both (score 0.99),
+  so the threshold cannot catch them. DistilBERT was fine-tuned on movie reviews (SST-2); a model
+  fine-tuned on product reviews would be the next step.
+- **History after a restart.** The `demo` account analyzed 5 reviews. Then `make stop` removed all three
+  containers (`docker compose down`; no container was left on the VM), and `make start` created them again
+  (16 s). `/api/history` still listed **all 5 analyses, unchanged** (same time, text, label and score),
+  because the database lives in the Docker volume `pgdata` (target met).
+
+| My label | Model | Score | Review |
+| -------- | ----- | ----- | ------ |
+| POSITIVE | POSITIVE | 0.9958 | The battery easily lasts two days, I am impressed. |
+| POSITIVE | POSITIVE | 0.9964 | Setup was quick and the instructions were clear. |
+| POSITIVE | POSITIVE | 0.9995 | Great sound quality for such a small speaker. |
+| POSITIVE | POSITIVE | 0.9997 | Not bad at all, it works better than I expected. |
+| POSITIVE | POSITIVE | 0.9999 | My kids love it and use it every day. |
+| POSITIVE | POSITIVE | 0.9630 | Fast shipping and the item was exactly as described. |
+| POSITIVE | POSITIVE | 0.9998 | The screen is bright and sharp, even outdoors. |
+| POSITIVE | POSITIVE | 0.9966 | Comfortable to wear all day, no complaints. |
+| POSITIVE | **NEGATIVE** | 0.9908 | Customer support solved my problem in five minutes. |
+| POSITIVE | POSITIVE | 0.9987 | Worth every penny, I would buy it again. |
+| NEGATIVE | NEGATIVE | 0.9996 | The charger stopped working after one week. |
+| NEGATIVE | NEGATIVE | 0.9997 | The box arrived crushed and a part was missing. |
+| NEGATIVE | **POSITIVE** | 0.9868 | Way too loud and the fan never turns off. |
+| NEGATIVE | NEGATIVE | 0.9577 | I would not recommend this to anyone. |
+| NEGATIVE | NEGATIVE | 0.9849 | The colors look nothing like the pictures. |
+| NEGATIVE | NEGATIVE | 0.9993 | Support never answered my emails. |
+| NEGATIVE | NEGATIVE | 0.9993 | Cheap plastic that cracked the first time I dropped it. |
+| NEGATIVE | NEGATIVE | 0.9996 | The app crashes every time I open it. |
+| NEGATIVE | NEGATIVE | 0.9998 | Not as good as the reviews made it sound. |
+| NEGATIVE | NEGATIVE | 0.9861 | Returned it after two days, it kept disconnecting. |
+
 ---
 
 ## 10. Deliverables
