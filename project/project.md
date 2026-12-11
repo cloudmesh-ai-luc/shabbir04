@@ -40,7 +40,7 @@ requests (for example the `cmx vm ip` command).
 | Area | How InferScale addresses it |
 | ---- | --------------------------- |
 | **Cloud Computing** | Runs the same service as VMs (IaaS) on three different kinds of cloud: a local hypervisor, an OpenStack research cloud and a public cloud. Each VM runs a three-tier application: a public web frontend, a private model backend and a private database. Uses each cloud's networking (local IP, floating IP, public IP), security groups and a cloud organization's region policy (AWS), and compares cost. `cmx vm` hides the differences behind one command line. **Feature: multi-cloud failover.** When one cloud is down, requests go to the next cloud. |
-| **DevOps** | GitHub flow (branches, pull requests, issues), automated tests and Docker builds with GitHub Actions, a container registry, one deploy script for all clouds, a smoke test after every deployment, and clean-up so nothing keeps running. **Feature: live monitoring with alerts.** Every VM reports its requests, errors and response time at `/metrics`. Prometheus collects them from all three clouds, Grafana shows them on one dashboard, and an alert fires when a cloud stops answering or has too many errors. |
+| **DevOps** | GitHub flow (branches, pull requests, issues), automated tests, security scans and Docker image builds with GitHub Actions, one deploy script for all clouds (each VM builds its own images), a smoke test after every deployment, and clean-up so nothing keeps running. **Feature: live monitoring with alerts.** Every VM reports its requests, errors and response time at `/metrics`. Prometheus collects them from all three clouds, Grafana shows them on one dashboard, and an alert fires when a cloud stops answering or has too many errors. |
 | **AI** | The workload is an AI model: DistilBERT sentiment analysis served for inference on CPU. The project measures how fast that model answers on each cloud. **Feature: review filter.** The model returns only the reviews with a chosen label (for example, negative) that it is confident about. |
 
 ---
@@ -412,7 +412,7 @@ InferScale has three tiers. Each runs in its own container on the same VM:
 | | Frontend tier | Backend tier | Data tier |
 | - | ------------- | ------------ | --------- |
 | **Container** | `web`: nginx + one HTML/JavaScript page | `api`: FastAPI + DistilBERT | `db`: PostgreSQL 16 |
-| **Image** | `ghcr.io/shabbir04/inferscale-web` | `ghcr.io/shabbir04/inferscale-api` | `postgres:16-alpine` (official) |
+| **Image** | `inferscale-web`, built on each VM (`make image`) | `inferscale-api`, built on each VM (`make image`) | `postgres:16.16-alpine` (official) |
 | **Job** | Shows the web page, checks the login and forwards `/api/...` to the backend | Runs the model, answers the API and saves each analysis | Stores the history of analyses |
 | **Port** | 443 (HTTPS, login needed), the only public port | 8000, internal Docker network only | 5432, internal Docker network only |
 
@@ -711,7 +711,7 @@ they run in seconds without downloading the model or starting PostgreSQL.
 | Multipass on my Mac | Development and the local cloud | $0 |
 | Jetstream, `m3.tiny` | Short sessions, deleted afterwards | Class allocation (service units), no money |
 | AWS EC2 `t4g.small` (us-east-2) | Short sessions, deleted afterwards | Free-tier eligible; otherwise about $0.017 per hour, covered by AWS Free plan credits |
-| GitHub Actions and Container Registry | CI and image storage | $0 within the free limits |
+| GitHub Actions and GitHub Pages | CI and the documentation website | $0 within the free limits |
 | Prometheus and Grafana (Docker on my Mac) | Monitoring and alerts | $0 (open source) |
 | PostgreSQL (official image, on each VM) | History of analyses | $0 (open source) |
 | **Total** | | **$0 out of pocket** |
